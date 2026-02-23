@@ -1,0 +1,52 @@
+\documentclass[aspectratio=169]{beamer}
+
+\usetheme{ncgsi}
+\ncgsisetup{%
+  % logo=common/logo.png,
+  % background=common/background.png,
+  inter=false
+}
+
+\title[Short]{Example deck using qazgrf theme}
+\subtitle{Subtitle (optional)}
+\author{Your Name}
+\date{\today}
+
+\begin{document}
+
+\ncgsiTitleFrame
+
+\section{Demo}
+\subsection*{A slide}
+
+\begin{frame}{\secname}{\subsecname}
+  \begin{block}{Block title}
+    \begin{itemize}
+      \item Item 1
+      \item Item 2
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\subsection*{TikZ demo}
+\begin{frame}{\secname}{\subsecname}
+  \centering
+  \begin{tikzpicture}
+    \node[box] (start) {Start};
+    \node[subbox, below=of start] (process) {Process step};
+    \node[box, below=of process] (done) {Done};
+
+    \draw[arrow] (start) -- (process);
+    \draw[arrow] (process) -- (done);
+  \end{tikzpicture}
+
+  \vfill
+  \begin{itemize}
+    \item Uses theme styles: \texttt{box}, \texttt{subbox}, \texttt{arrow}
+    \item Colors come from \texttt{maincolor} and \texttt{addcolor}
+  \end{itemize}
+\end{frame}
+
+\ncgsiClosingFrame
+
+\end{document}

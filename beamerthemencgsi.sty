@@ -1,0 +1,240 @@
+% NCGSI beamer theme extracted from qazgrf_en.tex
+% Engine-agnostic; Inter font is enabled only for XeLaTeX/LuaLaTeX.
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemencgsi}[2026/02/23 NCGSI beamer theme]
+
+\makeatletter
+
+\RequirePackage{iftex}
+\RequirePackage{graphicx}
+\RequirePackage[table]{xcolor}
+\RequirePackage{tikz}
+
+\usetikzlibrary{positioning,shapes,arrows.meta,fit,shapes.geometric,backgrounds}
+
+% --------------------
+% Configuration
+% --------------------
+\newcommand{\ncgsisetup}[1]{\pgfkeys{/ncgsi/.cd,#1}\ncgsi@apply}
+
+\newif\ifncgsi@inter
+\ncgsi@intertrue
+
+% Defaults assume you have a ./common directory next to your .tex
+\def\ncgsi@logo{common/logo.png}
+\def\ncgsi@background{common/background.png}
+\def\ncgsi@mainrgb{5,54,109}
+\def\ncgsi@addrgb{211,149,53}
+
+\pgfkeys{/ncgsi/.is family, /ncgsi,
+  logo/.store in=\ncgsi@logo,
+  background/.store in=\ncgsi@background,
+  mainrgb/.store in=\ncgsi@mainrgb,
+  addrgb/.store in=\ncgsi@addrgb,
+  inter/.is if=ncgsi@inter,
+  inter/.default=true,
+}
+
+% --------------------
+% Fonts (optional)
+% --------------------
+\newcommand{\ncgsi@maybeSetupInter}{%
+  \ifncgsi@inter
+    \ifPDFTeX
+      % pdfTeX: ignore (fontspec not available)
+    \else
+      \RequirePackage{fontspec}
+      % Prefer local OTF files (like in the original talk). Fallback to system font.
+      \IfFileExists{Inter-Regular.otf}{%
+        \setmainfont{Inter-Regular.otf}[
+          UprightFont    = Inter-Regular.otf,
+          ItalicFont     = Inter-Italic.otf,
+          BoldFont       = Inter-Bold.otf,
+          BoldItalicFont = Inter-BoldItalic.otf,
+          ExtraBoldFont  = Inter-ExtraBold.otf,
+          LightFont      = Inter-Light.otf,
+          LightItalicFont= Inter-LightItalic.otf,
+          SemiBoldFont   = Inter-SemiBold.otf,
+          SemiBoldItalicFont = Inter-SemiBoldItalic.otf,
+          ThinFont       = Inter-Thin.otf,
+          ThinItalicFont = Inter-ThinItalic.otf
+        ]
+        \setsansfont{Inter-Regular.otf}[
+          BoldFont       = Inter-Bold.otf,
+          ItalicFont     = Inter-Italic.otf,
+          BoldItalicFont = Inter-BoldItalic.otf
+        ]
+      }{%
+        \IfFontExistsTF{Inter}{%
+          \setmainfont{Inter}
+          \setsansfont{Inter}
+        }{}
+      }%
+    \fi
+  \fi
+}
+
+% --------------------
+% Colors & beamer templates
+% --------------------
+\newcommand{\ncgsi@apply}{%
+  \definecolor{maincolor}{RGB}{\ncgsi@mainrgb}%
+  \definecolor{addcolor}{RGB}{\ncgsi@addrgb}%
+  \colorlet{lightrow}{maincolor!30!white}%
+
+  % Base theme
+  \usetheme[height=0pt]{Rochester}%
+
+  % Core colors
+  \setbeamercolor{title}{bg=maincolor}%
+  \setbeamercolor{frametitle}{fg=maincolor}%
+  \setbeamercolor{framesubtitle}{fg=maincolor}%
+  \setbeamercolor{block title}{bg=maincolor}%
+  \setbeamercolor{block title example}{bg=maincolor}%
+  \setbeamercolor{structure}{fg=maincolor}%
+
+  % TikZ styles used in the deck
+  \tikzset{
+    every node/.style = {align=left},
+    box/.style = {
+      draw,
+      rounded corners,
+      thick,
+      minimum width=2cm,
+      minimum height=0.9cm,
+      align=center,
+      fill=maincolor,
+      text=white
+    },
+    subbox/.style = {
+      draw,
+      rounded corners,
+      thick,
+      minimum width=5cm,
+      minimum height=0.9cm,
+      align=center,
+      fill=maincolor!50,
+      text=black
+    },
+    subsubbox/.style = {
+      draw,
+      rounded corners,
+      thick,
+      minimum width=3.5cm,
+      minimum height=0.9cm,
+      align=center,
+      fill=maincolor!20
+    },
+    elems/.style = {
+      draw=addcolor,
+      rounded corners,
+      thick,
+      minimum width=2cm,
+      minimum height=0.5cm,
+      align=center,
+      text=black
+    },
+    node distance=0.5,
+    arrow/.style = {thick, addcolor, -{Latex[length=3mm]}},
+    connect/.style = {thick, addcolor}
+  }
+
+  % Frame title (logo + right-aligned title/subtitle)
+  \setbeamertemplate{frametitle}{\ncgsi@frametitle}
+}
+
+\newcommand{\ncgsi@maybeIncludeLogo}{%
+  \begingroup
+  \edef\ncgsi@tmp{\ncgsi@logo}%
+  \ifx\ncgsi@tmp\@empty
+  \else
+    \IfFileExists{\ncgsi@logo}{\includegraphics[width=0.2\textwidth]{\ncgsi@logo}}{}%
+  \fi
+  \endgroup
+}
+
+\newcommand{\ncgsi@maybeFrameSubtitle}{%
+  \ifx\insertframesubtitle\@empty
+  \else
+    \\
+    \normalsize\textbf{\insertframesubtitle}%
+  \fi
+}
+
+\newcommand{\ncgsi@frametitle}{%
+  \vspace{0.5cm}%
+  \parbox{0.2\paperwidth}{\ncgsi@maybeIncludeLogo}%
+  \parbox{0.65\paperwidth}{%
+    \begin{flushright}
+      \large\textbf{\insertframetitle}%
+      \ncgsi@maybeFrameSubtitle
+    \end{flushright}%
+  }%
+}
+
+% --------------------
+% Background helpers
+% --------------------
+\newcommand{\ncgsiBackgroundOn}{%
+  \IfFileExists{\ncgsi@background}{%
+    \usebackgroundtemplate{\includegraphics[width=\paperwidth,height=\paperheight]{\ncgsi@background}}%
+  }{%
+    \usebackgroundtemplate{}%
+  }%
+}
+
+\newcommand{\ncgsiBackgroundOff}{\usebackgroundtemplate{}}
+
+% --------------------
+% Convenience frames (match original deck)
+% --------------------
+\newcommand{\ncgsiTitleFrame}{%
+  \ncgsiBackgroundOn
+  \begin{frame}
+    \begin{columns}
+      \begin{column}{0.5\textwidth}
+        \begingroup
+        \IfFileExists{\ncgsi@logo}{\includegraphics[width=3cm]{\ncgsi@logo}}{}%
+        \endgroup
+
+        \vfill
+        {\usebeamerfont{title}\LARGE \textbf{{\color{maincolor}\inserttitle}} \par}
+
+        \ifx\insertsubtitle\@empty\else
+          \vspace{0.2cm}
+          {\large {\color{maincolor}\insertsubtitle} \par}
+        \fi
+
+        \vspace{0.4cm}
+        {\normalsize \insertauthor \par}
+        {\normalsize \insertdate \par}
+      \end{column}
+      \begin{column}{0.5\textwidth}
+      \end{column}
+    \end{columns}
+  \end{frame}
+  \ncgsiBackgroundOff
+}
+
+\newcommand{\ncgsiClosingFrame}[1][Thank you for your attention]{%
+  \ncgsiBackgroundOn
+  \begin{frame}
+    \begin{columns}
+      \begin{column}{0.5\textwidth}
+        {\usebeamerfont{title}\LARGE \textbf{{\color{maincolor}#1}} \par}
+      \end{column}
+      \begin{column}{0.5\textwidth}
+      \end{column}
+    \end{columns}
+  \end{frame}
+  \ncgsiBackgroundOff
+}
+
+% Apply defaults immediately
+\AtBeginDocument{%
+  \ncgsi@maybeSetupInter
+  \ncgsi@apply
+}
+
+\makeatother
